@@ -491,7 +491,7 @@ function render(){
 
             const badge = document.createElement('span');
             badge.className = 'completed-badge';
-            badge.textContent = '✓ ' + String(result.value ?? 'Đã nhập');
+            badge.textContent = String(result.value ?? 'Đã nhập');
 
             card.append(badge);
         }
