@@ -376,25 +376,45 @@ function setSavedData(data){
     );
 }
 
-// Lấy ký tự từ bộ chữ
+// Lấy bộ ký tự hợp lệ
 function charsFromBank(){
     return Array.from(
-        charsetFromUrl
-            .toLocaleUpperCase('vi')
+        charsetFromUrl.toLocaleUpperCase('vi')
             .replace(/[^A-ZÀ-ỸĐ]/g,'')
     );
+}
+
+// Chuyển chữ hoa và lọc ký tự không hợp lệ
+function normalizeText(value){
+    return value.toLocaleUpperCase('vi');
+}
+
+// Chỉ nhận ký tự thuộc bộ ký tự,
+// đồng thời giới hạn số lần xuất hiện
+function filterAnswer(value){
+    const available = charsFromBank();
+    const counts = {};
+
+    available.forEach(ch => {
+        counts[ch] = (counts[ch] || 0) + 1;
+    });
+
+    let result = '';
+
+    for(const ch of normalizeText(value)){
+        if(counts[ch] > 0){
+            result += ch;
+            counts[ch]--;
+        }
+    }
+
+    return result;
 }
 
 // Hiển thị bộ chữ
 function render(){
     const letters = charsFromBank();
-
-    const typed = Array.from(
-        answer.value
-            .toLocaleUpperCase('vi')
-            .replace(/[^A-ZÀ-ỸĐ]/g,'')
-    );
-
+    const typed = Array.from(answer.value);
     const used = new Set();
 
     typed.forEach(ch => {
@@ -471,18 +491,29 @@ function deleteSavedResult(){
     setSavedData(data);
 }
 
-// Tự động viết hoa khi nhập hoặc dán
+// Tự động viết hoa và lọc ký tự khi nhập hoặc dán
 answer.addEventListener('input',() => {
+    const oldValue = answer.value;
     const start = answer.selectionStart;
     const end = answer.selectionEnd;
 
-    const upper = answer.value.toLocaleUpperCase('vi');
+    const filtered = filterAnswer(oldValue);
 
-    if(answer.value !== upper){
-        answer.value = upper;
+    if(oldValue !== filtered){
+        // Tính vị trí con trỏ sau khi lọc
+        const beforeCursor = filterAnswer(
+            oldValue.slice(0,start)
+        );
+
+        const newPosition = beforeCursor.length;
+
+        answer.value = filtered;
 
         try{
-            answer.setSelectionRange(start,end);
+            answer.setSelectionRange(
+                newPosition,
+                newPosition
+            );
         }catch(error){}
     }
 
@@ -536,9 +567,9 @@ function restoreSavedResult(){
     const result = data[String(envelopeId)];
 
     if(result && result.completed){
-        answer.value = String(result.value ?? '');
+        answer.value = filterAnswer(String(result.value ?? ''));
     }else if(valueFromUrl !== null){
-        answer.value = valueFromUrl.toLocaleUpperCase('vi');
+        answer.value = filterAnswer(valueFromUrl);
     }
 }
 
