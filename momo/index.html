@@ -96,6 +96,33 @@ main{
 
 .search:focus{border-color:var(--pink)}
 
+.copy-results{
+    flex:0 0 auto;
+    padding:0 16px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#ff6a9d,#e91e73);
+    color:#fff;
+    font:inherit;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 3px 0 #b90853;
+    white-space:nowrap
+}
+
+.copy-results:active{
+    transform:translateY(2px);
+    box-shadow:0 1px 0 #b90853
+}
+
+@media(max-width:480px){
+    .toolbar{flex-wrap:wrap}
+    .copy-results{
+        width:100%;
+        min-height:44px
+    }
+}
+
 .grid{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
@@ -283,6 +310,9 @@ main{
                 placeholder="Tìm tên bao lì xì..."
                 aria-label="Tìm tên bao"
             >
+            <button id="copyResults" class="copy-results" type="button">
+                Copy kết quả
+            </button>
         </div>
 
         <div id="grid" class="grid"></div>
@@ -502,6 +532,52 @@ function render(){
 
 // Tìm kiếm
 search.addEventListener('input',render);
+
+// Copy kết quả của tất cả bao đã hoàn thành
+document.getElementById('copyResults').addEventListener('click', async () => {
+    const savedData = getSavedData();
+
+    const lines = ENVELOPES
+        .filter(item => {
+            const result = savedData[String(item.envelopeId)];
+            return result && result.completed &&
+                String(result.value ?? '').trim() !== '';
+        })
+        .map(item => {
+            const result = savedData[String(item.envelopeId)];
+            return `${item.titleEnvelope || 'Bao chưa đặt tên'}: ${String(result.value).trim()}`;
+        });
+
+    const button = document.getElementById('copyResults');
+
+    if(!lines.length){
+        button.textContent = 'Chưa có kết quả';
+        setTimeout(() => button.textContent = 'Copy kết quả', 1800);
+        return;
+    }
+
+    const text = lines.join('\\n');
+
+    try{
+        await navigator.clipboard.writeText(text);
+    }catch(error){
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.append(textarea);
+        textarea.select();
+
+        try{
+            document.execCommand('copy');
+        }finally{
+            textarea.remove();
+        }
+    }
+
+    button.textContent = `Đã copy ${lines.length} kết quả`;
+    setTimeout(() => button.textContent = 'Copy kết quả', 1800);
+});
 
 // Khi quay lại trang chủ
 window.addEventListener('pageshow',() => {
