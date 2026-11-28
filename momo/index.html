@@ -187,6 +187,25 @@ main{
     overflow-wrap:anywhere
 }
 
+/* Bao đã nhập */
+.envelope.completed{
+    border-color:#36c982;
+    box-shadow:0 5px 0 #27965e,0 8px 14px #76283a20
+}
+
+.completed-badge{
+    margin-top:9px;
+    padding:5px 10px;
+    border-radius:20px;
+    background:#d8ffe8;
+    color:#16834c;
+    font-size:11px;
+    font-weight:800;
+    text-shadow:none;
+    max-width:100%;
+    overflow-wrap:anywhere
+}
+
 .empty{
     grid-column:1/-1;
     text-align:center;
@@ -238,16 +257,20 @@ main{
 
 @media(max-width:420px){
     .panel{padding:12px}
+
     .grid{
         grid-template-columns:repeat(2,minmax(0,1fr));
         gap:10px
     }
+
     .envelope{min-height:150px}
+
     .logo-wrap{
         width:58px;
         height:58px;
         margin-top:30px
     }
+
     .name{font-size:14px}
 }
 </style>
@@ -263,6 +286,7 @@ main{
 
 <main>
     <section class="panel">
+
         <div class="toolbar">
             <input
                 id="search"
@@ -274,11 +298,14 @@ main{
         </div>
 
         <div id="grid" class="grid"></div>
+
     </section>
 </main>
 
 <script>
 const API_URL = 'https://xepgach-indol.vercel.app/liximomo';
+
+const STORAGE_KEY = 'lixi_completed_v1';
 
 let ENVELOPES = [];
 let isLoading = false;
@@ -286,36 +313,19 @@ let isLoading = false;
 const grid = document.getElementById('grid');
 const search = document.getElementById('search');
 
-// Hiển thị loading
-function showLoading(){
-    grid.innerHTML = `
-        <div class="loading">
-            <div class="spinner"></div>
-            <div>Đang tải danh sách bao lì xì...</div>
-        </div>
-    `;
+// Đọc dữ liệu đã nhập
+function getSavedData(){
+    try{
+        return JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || '{}'
+        );
+    }catch(error){
+        console.error('Lỗi đọc localStorage:', error);
+        return {};
+    }
 }
 
-// Hiển thị lỗi
-function showError(message){
-    grid.innerHTML = '';
-
-    const container = document.createElement('div');
-    container.className = 'loading';
-
-    const text = document.createElement('div');
-    text.textContent = message;
-
-    const button = document.createElement('button');
-    button.className = 'retry-btn';
-    button.textContent = 'Thử lại';
-    button.addEventListener('click', loadEnvelopes);
-
-    container.append(text, button);
-    grid.append(container);
-}
-
-// Lấy dữ liệu từ API
+// Tải danh sách bao từ API
 async function loadEnvelopes(){
     if(isLoading) return;
 
@@ -323,9 +333,9 @@ async function loadEnvelopes(){
     showLoading();
 
     try{
-        const response = await fetch(API_URL, {
-            method: 'GET',
-            cache: 'no-store'
+        const response = await fetch(API_URL,{
+            method:'GET',
+            cache:'no-store'
         });
 
         if(!response.ok){
@@ -339,14 +349,15 @@ async function loadEnvelopes(){
         }
 
         ENVELOPES = data.filter(item =>
-            item && typeof item === 'object'
+            item &&
+            typeof item === 'object' &&
+            item.envelopeId
         );
 
         render();
 
     }catch(error){
-        console.error('Lỗi tải bao lì xì:', error);
-
+        console.error('Lỗi tải bao lì xì:',error);
         showError('Không thể tải danh sách bao lì xì.');
 
     }finally{
@@ -354,9 +365,41 @@ async function loadEnvelopes(){
     }
 }
 
+// Loading
+function showLoading(){
+    grid.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <div>Đang tải danh sách bao lì xì...</div>
+        </div>
+    `;
+}
+
+// Thông báo lỗi
+function showError(message){
+    grid.innerHTML = '';
+
+    const container = document.createElement('div');
+    container.className = 'loading';
+
+    const text = document.createElement('div');
+    text.textContent = message;
+
+    const button = document.createElement('button');
+    button.className = 'retry-btn';
+    button.textContent = 'Thử lại';
+    button.addEventListener('click',loadEnvelopes);
+
+    container.append(text,button);
+    grid.append(container);
+}
+
 // Mở bao lì xì
 function openEnvelope(item){
-    const target = new URL('lixi.html', window.location.href);
+    const target = new URL(
+        'lixi.html',
+        window.location.href
+    );
 
     target.searchParams.set(
         'charset',
@@ -368,18 +411,27 @@ function openEnvelope(item){
         String(item.titleEnvelope || '')
     );
 
+    target.searchParams.set(
+        'envelopeId',
+        String(item.envelopeId)
+    );
+
     window.location.href = target.href;
 }
 
-// Render danh sách
+// Render danh sách bao
 function render(){
-    const query = search.value.trim().toLocaleLowerCase('vi');
+    const query = search.value
+        .trim()
+        .toLocaleLowerCase('vi');
 
     const items = ENVELOPES.filter(item =>
         String(item.titleEnvelope || '')
             .toLocaleLowerCase('vi')
             .includes(query)
     );
+
+    const savedData = getSavedData();
 
     grid.innerHTML = '';
 
@@ -402,8 +454,12 @@ function render(){
             'Mở ' + (item.titleEnvelope || 'bao lì xì')
         );
 
-        card.addEventListener('click', () => openEnvelope(item));
+        card.addEventListener(
+            'click',
+            () => openEnvelope(item)
+        );
 
+        // Logo
         const logoWrap = document.createElement('span');
         logoWrap.className = 'logo-wrap';
 
@@ -417,20 +473,52 @@ function render(){
             logo.style.visibility = 'hidden';
         };
 
+        // Tên bao
         const name = document.createElement('span');
         name.className = 'name';
         name.textContent = item.titleEnvelope || 'Bao chưa đặt tên';
 
         logoWrap.append(logo);
-        card.append(logoWrap, name);
+        card.append(logoWrap,name);
+
+        // Kiểm tra trạng thái theo envelopeId
+        const result = savedData[String(item.envelopeId)];
+
+        if(result && result.completed){
+            card.classList.add('completed');
+
+            const badge = document.createElement('span');
+            badge.className = 'completed-badge';
+
+            badge.textContent = '✓ ' + (
+                result.value || 'Đã nhập'
+            );
+
+            card.append(badge);
+        }
+
         grid.append(card);
     });
 }
 
 // Tìm kiếm
-search.addEventListener('input', render);
+search.addEventListener('input',render);
 
-// Tải dữ liệu khi mở trang
+// Khi quay lại trang chủ bằng nút Back
+window.addEventListener('pageshow',() => {
+    if(ENVELOPES.length){
+        render();
+    }
+});
+
+// Đồng bộ khi localStorage thay đổi ở tab khác
+window.addEventListener('storage',(event) => {
+    if(event.key === STORAGE_KEY){
+        render();
+    }
+});
+
+// Khởi chạy
 loadEnvelopes();
 </script>
 
