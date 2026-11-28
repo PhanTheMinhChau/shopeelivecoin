@@ -532,26 +532,6 @@ document.querySelector('#clear').addEventListener('click',() => {
 // Nút lưu kết quả
 document.querySelector('#save').addEventListener('click',saveResult);
 
-// Nút copy
-document.querySelector('#copy').addEventListener('click',async() => {
-    const value = answer.value.trim();
-
-    if(!value){
-        status.textContent = 'Bạn chưa nhập đáp án.';
-        answer.focus();
-        return;
-    }
-
-    try{
-        await navigator.clipboard.writeText(value);
-        status.textContent = 'Đã sao chép: ' + value;
-    }catch(e){
-        answer.select();
-        document.execCommand('copy');
-        status.textContent = 'Đã sao chép: ' + value;
-    }
-});
-
 // Khôi phục kết quả đã lưu
 function restoreSavedResult(){
     if(!envelopeId) return;
