@@ -556,7 +556,7 @@ document.getElementById('copyResults').addEventListener('click', async () => {
         return;
     }
 
-    const text = lines.join('\\n');
+    const text = lines.join('\n');
 
     try{
         await navigator.clipboard.writeText(text);
