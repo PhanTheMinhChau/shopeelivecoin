@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fa">
+<title>Khám phá chương trình Shopee</title>
+<style>
+:root{
+  --orange:#ee4d2d;
+  --orange-dark:#df4326;
+  --ink:#171f32;
+  --muted:#737987;
+  --line:#e8eaf0;
+  --page:#f7f8fa;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  background:var(--page);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.top{
+  background:linear-gradient(180deg,#fff 0%,#f8f9fb 100%);
+  padding:22px 18px 24px;
+  border-bottom:1px solid #eef0f4;
+}
+.wrap{width:min(1120px,100%);margin:0 auto}
+h1{
+  margin:0 0 24px;
+  text-align:center;
+  font-size:clamp(22px,3vw,29px);
+  line-height:1.2;
+  font-weight:850;
+  letter-spacing:-.8px;
+}
+h1 .bolt{color:#f6b800}
+.search-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:1120px;
+  margin:0 auto;
+}
+.search-box{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:1;
+  min-width:0;
+  height:48px;
+  padding:0 16px;
+  background:#fff;
+  border:1px solid #e3e6ec;
+  border-radius:999px;
+  box-shadow:0 3px 12px rgba(20,28,45,.045);
+}
+.search-box svg{flex:none;color:#202737}
+.search-box input{
+  width:100%;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:15px;
+}
+.search-box input::placeholder{color:#9298a4}
+.search-button{
+  height:44px;
+  min-width:62px;
+  padding:0 22px;
+  border:0;
+  border-radius:999px;
+  background:var(--orange);
+  color:#fff;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(238,77,45,.16);
+  transition:background .18s,transform .18s;
+}
+.search-button:hover{background:var(--orange-dark);transform:translateY(-1px)}
+main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 16px;
+  color:var(--muted);
+  font-size:13px;
+}
+.count{font-weight:650}
+.clear{
+  border:0;
+  background:transparent;
+  color:var(--orange);
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  padding:6px 2px;
+}
+.masonry{
+  columns:4;
+  column-gap:14px;
+}
+.item{
+  display:block;
+  position:relative;
+  width:100%;
+  margin:0 0 14px;
+  break-inside:avoid;
+  overflow:hidden;
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(22,31,50,.075);
+  text-decoration:none;
+  transform:translateZ(0);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.item:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 22px rgba(22,31,50,.13);
+}
+.item img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:90px;
+  object-fit:cover;
+  background:#eceef2;
+}
+.tag{
+  position:absolute;
+  z-index:1;
+  top:10px;
+  right:10px;
+  max-width:calc(100% - 20px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  padding:6px 11px;
+  border-radius:999px;
+  background:var(--orange);
+  color:#fff;
+  font-size:12px;
+  line-height:1;
+  font-weight:800;
+  box-shadow:0 2px 7px rgba(0,0,0,.14);
+}
+.empty{
+  display:none;
+  padding:54px 16px;
+  text-align:center;
+  color:#858b98;
+  font-size:14px;
+  background:#fff;
+  border:1px dashed #dfe2e9;
+  border-radius:16px;
+}
+.empty.show{display:block}
+@media(max-width:900px){
+  main{padding:0 18px}
+  .masonry{columns:3;column-gap:13px}
+  .item{margin-bottom:13px}
+}
+@media(max-width:620px){
+  .top{padding:19px 14px 20px}
+  h1{margin-bottom:19px;font-size:23px}
+  .search-box{height:46px;padding:0 13px}
+  .search-box input{font-size:14px}
+  .search-button{height:42px;padding:0 17px;min-width:56px}
+  main{margin:17px auto 32px;padding:0 12px}
+  .masonry{columns:2;column-gap:10px}
+  .item{margin-bottom:10px;border-radius:13px}
+  .tag{top:8px;right:8px;padding:5px 9px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span class="bolt">⚡</span> Khám phá chương trình Shopee <span class="bolt">⚡</span></h1>
+    <form class="search-row" id="searchForm">
+      <label class="search-box" for="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
+          <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input id="search" type="search" placeholder="Nhập từ khóa..." autocomplete="off">
+      </label>
+      <button class="search-button" type="submit">Tìm</button>
+    </form>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <span class="count" id="count">Đang tải chương trình...</span>
+    <button class="clear" id="clear" type="button">Xóa tìm kiếm</button>
+  </div>
+  <div id="masonry" class="masonry"></div>
+  <div id="empty" class="empty">Không tìm thấy chương trình phù hợp.</div>
+</main>
+
+<script>
+const API = "https://xepgach-indol.vercel.app";
+let allPrograms = [];
+
+function normalize(value) {
+  return String(value || "").toLocaleLowerCase("vi")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").trim();
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function safeUrl(value) {
+  try {
+    const url = new URL(String(value || ""), window.location.href);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch (_) {
+    return "";
+  }
+}
+function render() {
+  const q = normalize(document.getElementById("search").value);
+  const filtered = allPrograms.filter(p => {
+    const haystack = normalize([
+      p.name, p.description, p.category, p.keywords, p.tag
+    ].join(" "));
+    return !q || q.split(/\s+/).every(word => haystack.includes(word));
+  });
+
+  document.getElementById("count").textContent =
+    `${filtered.length} chương trình`;
+  document.getElementById("empty").classList.toggle("show", filtered.length === 0);
+
+  document.getElementById("masonry").innerHTML = filtered.map(p => {
+    const image = safeUrl(p.image);
+    const link = safeUrl(p.link);
+    if (!image) return "";
+    return `
+      <a class="item" href="${link || image}"
+         ${link ? 'target="_blank" rel="noopener noreferrer"' : 'target="_blank" rel="noopener noreferrer"'}
+         aria-label="${escapeHtml(p.name || "Mở chương trình")}">
+        ${p.tag ? `<span class="tag">${escapeHtml(p.tag)}</span>` : ""}
+        <img src="${escapeHtml(image)}"
+             alt="${escapeHtml(p.name || "Chương trình Shopee")}"
+             loading="lazy" decoding="async">
+      </a>`;
+  }).join("");
+}
+async function load() {
+  const count = document.getElementById("count");
+  try {
+    const res = await fetch(`${API}/programs`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    allPrograms = (data.programs || []).sort(
+      (a,b) => (a.order ?? 0) - (b.order ?? 0)
+    );
+    render();
+  } catch (e) {
+    count.textContent = "Không tải được dữ liệu";
+    const empty = document.getElementById("empty");
+    empty.textContent = "Lỗi kết nối API: " + e.message;
+    empty.classList.add("show");
+  }
+}
+document.getElementById("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  render();
+});
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("clear").addEventListener("click", () => {
+  document.getElementById("search").value = "";
+  render();
+});
+load();
+</script>
+</body>
+</html>
