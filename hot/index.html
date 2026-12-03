@@ -255,9 +255,10 @@ function safeUrl(value) {
 function render() {
   const q = normalize(document.getElementById("search").value);
   const filtered = allPrograms.filter(p => {
-    const haystack = normalize([
-      p.name, p.description, p.category, p.keywords, p.tag
-    ].join(" "));
+  const haystack = normalize([
+    p.keywords,
+    p.tag
+  ].join(" "));
     return !q || q.split(/\s+/).every(word => haystack.includes(word));
   });
 
@@ -310,7 +311,7 @@ async function load() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     allPrograms = (data.programs || []).sort(
-      (a,b) => (a.order ?? 0) - (b.order ?? 0)
+      (a,b) => (a.stt ?? 0) - (b.stt ?? 0)
     );
     render();
   } catch (e) {
