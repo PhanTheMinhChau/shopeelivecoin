@@ -109,23 +109,33 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
   columns:4;
   column-gap:14px;
 }
-.item{
-  display:block;
-  position:relative;
-  width:100%;
-  margin:0 0 14px;
-  break-inside:avoid;
-  overflow:hidden;
-  border-radius:17px;
-  background:#fff;
-  box-shadow:0 3px 14px rgba(22,31,50,.075);
-  text-decoration:none;
-  transform:translateZ(0);
-  transition:transform .2s ease,box-shadow .2s ease;
+.masonry {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
 }
-.item:hover{
-  transform:translateY(-3px);
-  box-shadow:0 8px 22px rgba(22,31,50,.13);
+.masonry-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.item {
+    display: block;
+    position: relative;
+    width: 100%;
+    flex: none;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 13px;
+    background: white;
+}
+.item img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 .item img{
   display:block;
@@ -255,20 +265,43 @@ function render() {
     `${filtered.length} chương trình`;
   document.getElementById("empty").classList.toggle("show", filtered.length === 0);
 
-  document.getElementById("masonry").innerHTML = filtered.map(p => {
-    const image = safeUrl(p.image);
-    const link = safeUrl(p.link);
-    if (!image) return "";
-    return `
-      <a class="item" href="${link || image}"
-         ${link ? 'target="_blank" rel="noopener noreferrer"' : 'target="_blank" rel="noopener noreferrer"'}
-         aria-label="${escapeHtml(p.name || "Mở chương trình")}">
-        ${p.tag ? `<span class="tag">${escapeHtml(p.tag)}</span>` : ""}
-        <img src="${escapeHtml(image)}"
-             alt="${escapeHtml(p.name || "Chương trình Shopee")}"
-             loading="lazy" decoding="async">
-      </a>`;
-  }).join("");
+const cards = filtered.map(p => {
+    if (!p.image) return null;
+
+    const card = document.createElement("a");
+    card.className = "item";
+    card.href = p.link || p.image;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+
+    if (p.tag) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = p.tag;
+        card.appendChild(tag);
+    }
+
+    const img = document.createElement("img");
+    img.src = p.image;
+    img.alt = p.name || "";
+    img.loading = "eager";
+
+    card.appendChild(img);
+    return card;
+}).filter(Boolean);
+
+Promise.all(cards.map(card => {
+    const img = card.querySelector("img");
+
+    if (img.complete && img.naturalWidth) {
+        return Promise.resolve();
+    }
+
+    return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+    });
+})).then(() => layoutMasonry(cards));
 }
 async function load() {
   const count = document.getElementById("count");
@@ -286,6 +319,47 @@ async function load() {
     empty.textContent = "Lỗi kết nối API: " + e.message;
     empty.classList.add("show");
   }
+}
+function layoutMasonry(cards) {
+    const masonry = document.getElementById("masonry");
+
+    const count = window.innerWidth <= 620 ? 2 :
+                  window.innerWidth <= 900 ? 3 : 4;
+
+    masonry.innerHTML = "";
+
+    const columns = Array.from({length: count}, () => {
+        const col = document.createElement("div");
+        col.className = "masonry-column";
+        masonry.appendChild(col);
+        return col;
+    });
+
+    const heights = Array(count).fill(0);
+    const gap = 10;
+    const columnWidth =
+        (masonry.clientWidth - gap * (count - 1)) / count;
+
+    cards.forEach(card => {
+        const img = card.querySelector("img");
+
+        const ratio = img.naturalWidth && img.naturalHeight
+            ? img.naturalHeight / img.naturalWidth
+            : 1;
+
+        const height = columnWidth * ratio;
+
+        let shortest = 0;
+
+        for (let i = 1; i < count; i++) {
+            if (heights[i] < heights[shortest]) {
+                shortest = i;
+            }
+        }
+
+        columns[shortest].appendChild(card);
+        heights[shortest] += height + gap;
+    });
 }
 document.getElementById("searchForm").addEventListener("submit", e => {
   e.preventDefault();
