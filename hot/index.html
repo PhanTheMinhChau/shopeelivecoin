@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị chương trình</title>
+<style>
+:root{--orange:#ee4d2d;--bg:#f5f5f5;--line:#e8e8e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#222}
+header{background:var(--orange);color:#fff;padding:17px 16px}header div{max-width:1050px;margin:auto;font-weight:bold;font-size:20px}
+main{max-width:1050px;margin:20px auto;padding:0 12px}
+.panel{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px #0000000b}
+h2{font-size:17px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:600;margin:11px 0 5px}
+input,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:7px;font:14px Arial;outline-color:var(--orange)}
+textarea{min-height:65px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{border:0;border-radius:7px;padding:10px 14px;background:var(--orange);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#666}button.danger{background:#d9363e}button:disabled{opacity:.55;cursor:wait}
+.note{font-size:12px;color:#777;line-height:1.5}
+#preview{max-width:180px;max-height:180px;object-fit:contain;border-radius:8px;margin-top:10px;display:none}
+.list{display:grid;gap:9px}.program{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:9px;border-radius:9px}
+.program img{width:75px;height:75px;object-fit:cover;border-radius:7px;background:#eee}
+.details{flex:1;min-width:0}.details strong{display:block;margin-bottom:5px}.details small{color:#777}
+.program-actions{display:flex;gap:6px;flex-wrap:wrap}.program-actions button{padding:8px 10px;font-size:12px}
+.status{font-size:13px;margin-top:10px;white-space:pre-wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.program{align-items:flex-start}.program img{width:65px;height:65px}.program-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div>Quản trị chương trình Shopee</div></header>
+<main>
+<section class="panel">
+<h2>Kết nối quản trị</h2>
+<label>Admin API Key</label>
+<input id="adminKey" type="password" placeholder="Nhập ADMIN_API_KEY">
+<div class="note">Key được lưu trong localStorage của trình duyệt này. Không chia sẻ trang quản trị hoặc key cho người khác.</div>
+<div class="actions"><button id="saveKey">Lưu key</button><button class="secondary" id="reload">Tải lại danh sách</button></div>
+<div id="status" class="status"></div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">Thêm chương trình</h2>
+<form id="programForm">
+<div class="grid">
+<div><label>ID (duy nhất)</label><input id="id" required placeholder="flash_sale"></div>
+<div><label>Tên chương trình</label><input id="name" required placeholder="Flash Sale"></div>
+</div>
+<label>Mô tả</label><input id="description" placeholder="Săn deal giá sốc mỗi ngày">
+<div class="grid">
+<div><label>Danh mục</label><input id="category" placeholder="Ưu đãi"></div>
+<div><label>Tag (có thể bỏ trống)</label><input id="tag" placeholder="HOT"></div>
+</div>
+<label>Từ khóa (cách nhau bằng dấu cách)</label><input id="keywords" placeholder="flash sale sale giảm giá săn deal">
+<label>Link chuyển hướng</label><input id="link" type="url" placeholder="https://shopee.vn/...">
+<div class="grid">
+<div><label>Thứ tự</label><input id="order" type="number" value="1"></div>
+<div><label>Hiển thị</label><div style="padding:10px 0"><input id="enabled" type="checkbox" checked style="width:auto"> Đang bật</div></div>
+</div>
+<label>Ảnh chương trình (JPG, PNG, WEBP; tối đa 5 MB)</label>
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="preview" alt="Xem trước ảnh">
+<div class="note" id="imageNote">Chọn ảnh để upload lên R2. Khi sửa chương trình, không chọn ảnh mới sẽ giữ ảnh hiện tại.</div>
+<div class="actions">
+<button id="submitBtn" type="submit">Thêm chương trình</button>
+<button class="secondary" id="resetBtn" type="button">Làm mới</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Danh sách chương trình</h2>
+<div id="programList" class="list">Đang tải...</div>
+</section>
+</main>
+<script>
+const API = "https://xepgach-indol.vercel.app";
+let editingId = null;
+let currentImage = "";
+let currentImageKey = "";
+
+const $ = id => document.getElementById(id);
+function key(){ return localStorage.getItem("program_admin_key") || ""; }
+function headers(json=true){
+  const h = {"X-Admin-Key": key()};
+  if(json) h["Content-Type"] = "application/json";
+  return h;
+}
+function status(message, error=false){
+  $("status").textContent = message;
+  $("status").style.color = error ? "#d9363e" : "#238636";
+}
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function resetForm(){
+  editingId=null; currentImage=""; currentImageKey="";
+  $("programForm").reset(); $("order").value=1; $("enabled").checked=true;
+  $("preview").style.display="none"; $("preview").src="";
+  $("formTitle").textContent="Thêm chương trình"; $("submitBtn").textContent="Thêm chương trình";
+  $("id").disabled=false; $("imageNote").textContent="Chọn ảnh để upload lên R2.";
+}
+function fillForm(p){
+  editingId=p.id; currentImage=p.image||""; currentImageKey=p.image_key||"";
+  ["id","name","description","category","tag","keywords","link","order"].forEach(k=>$(k).value=p[k]??"");
+  $("enabled").checked=!!p.enabled; $("id").disabled=true;
+  $("preview").src=currentImage; $("preview").style.display=currentImage?"block":"none";
+  $("formTitle").textContent="Sửa chương trình: "+p.name;
+  $("submitBtn").textContent="Lưu thay đổi";
+  $("imageNote").textContent=currentImage?"Đang giữ ảnh hiện tại. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh.";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function loadPrograms(){
+  $("programList").textContent="Đang tải...";
+  try{
+    const r=await fetch(`${API}/programs?include_disabled=true`,{headers:{"X-Admin-Key":key()}});
+    const d=await r.json(); if(!r.ok) throw new Error(d.detail||r.status);
+    const items=d.programs||[];
+    $("programList").innerHTML=items.length?items.map(p=>`
+      <div class="program">
+        ${p.image?`<img src="${esc(p.image)}" alt="">`:"<div style='width:75px;height:75px;background:#eee;border-radius:7px'></div>"}
+        <div class="details"><strong>${esc(p.name)}</strong><small>${esc(p.id)} · Thứ tự ${esc(p.order)} · ${p.enabled?"Đang bật":"Đang tắt"}</small><br><small>${esc(p.tag||"Không có tag")}</small></div>
+        <div class="program-actions">
+          <button type="button" onclick='editProgram(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Sửa</button>
+          <button type="button" class="danger" onclick='removeProgram("${esc(p.id)}")'>Xóa</button>
+        </div>
+      </div>`).join(""):"Chưa có chương trình.";
+  }catch(e){$("programList").textContent="Lỗi tải danh sách: "+e.message;}
+}
+window.editProgram = fillForm;
+window.removeProgram = async function(id){
+  if(!confirm(`Bạn chắc chắn muốn xóa chương trình "${id}" và ảnh trên R2?`)) return;
+  try{
+    const r=await fetch(`${API}/programs/${encodeURIComponent(id)}`,{method:"DELETE",headers:headers(false)});
+    const d=await r.json(); if(!r.ok) throw new Error(d.detail||r.status);
+    status("Đã xóa chương trình."); await loadPrograms();
+    if(editingId===id) resetForm();
+  }catch(e){status("Xóa thất bại: "+e.message,true);}
+};
+$("saveKey").onclick=()=>{localStorage.setItem("program_admin_key",$("adminKey").value);status("Đã lưu key trong trình duyệt.");};
+$("adminKey").value=key();
+$("reload").onclick=loadPrograms;
+$("resetBtn").onclick=resetForm;
+$("imageFile").onchange=()=>{
+  const f=$("imageFile").files[0]; if(!f)return;
+  $("preview").src=URL.createObjectURL(f); $("preview").style.display="block";
+};
+async function uploadSelectedImage(){
+  const f=$("imageFile").files[0];
+  if(!f) return {image:currentImage,image_key:currentImageKey};
+  const fd=new FormData(); fd.append("file",f);
+  const r=await fetch(`${API}/upload-image`,{method:"POST",headers:{"X-Admin-Key":key()},body:fd});
+  const d=await r.json(); if(!r.ok) throw new Error(d.detail||r.status);
+  return {image:d.image,image_key:d.image_key};
+}
+$("programForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!key()){status("Vui lòng nhập Admin API Key trước.",true);return;}
+  $("submitBtn").disabled=true;
+  try{
+    status("Đang upload ảnh (nếu có)...");
+    const image=await uploadSelectedImage();
+    const p={
+      id:$("id").value.trim(),name:$("name").value.trim(),
+      description:$("description").value.trim(),image:image.image,image_key:image.image_key,
+      link:$("link").value.trim(),category:$("category").value.trim(),
+      keywords:$("keywords").value.trim(),tag:$("tag").value.trim(),
+      enabled:$("enabled").checked,order:Number($("order").value||0)
+    };
+    const editing=!!editingId;
+    const r=await fetch(editing?`${API}/programs/${encodeURIComponent(editingId)}`:`${API}/programs`,{
+      method:editing?"PUT":"POST",headers:headers(),body:JSON.stringify(p)
+    });
+    const d=await r.json(); if(!r.ok) throw new Error(d.detail||r.status);
+    status(editing?"Đã cập nhật chương trình.":"Đã thêm chương trình.");
+    resetForm(); await loadPrograms();
+  }catch(e){status("Thao tác thất bại: "+e.message,true);}
+  finally{$("submitBtn").disabled=false;}
+};
+loadPrograms();
+</script>
+</body>
+</html>
