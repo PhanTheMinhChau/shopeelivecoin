@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash Sale Shopee</title>
+<style>
+:root{--orange:#ee4d2d;--ink:#111827;--muted:#667085;--line:#e8eaee;--bg:#f7f8fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#fff7f3 0%,#fff 48%,#fff0e9 100%);padding:27px max(16px,calc((100% - 1360px)/2)) 18px;border-bottom:1px solid #f3e4de;box-shadow:0 8px 28px #8f35100d}
+header:before{content:"";position:absolute;z-index:-1;width:310px;height:310px;border-radius:50%;right:-95px;top:-205px;background:#ffb49b;opacity:.18}
+header:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;border-radius:50%;left:-130px;bottom:-175px;background:#ff6b45;opacity:.08}
+.heading{position:relative;text-align:center;margin:0 auto 23px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:30px;background:#fff0e9;color:#df4829;font-size:11px;font-weight:800;letter-spacing:1.25px;text-transform:uppercase;margin-bottom:9px;text-decoration:none;transition:transform .18s,background .18s}.eyebrow:hover{background:#ffe3d9;transform:translateY(-1px)}
+h1{margin:0;text-align:center;font-size:clamp(25px,3vw,34px);font-weight:900;letter-spacing:-1.1px;color:#24252b;line-height:1.15}
+h1 .title-date{color:var(--orange)}
+.heading-sub{margin:8px 0 0;color:#8b7370;font-size:13px;font-weight:500}
+.day-nav{position:absolute;z-index:2;left:max(16px,calc((100% - 1360px)/2));right:max(16px,calc((100% - 1360px)/2));top:31px;display:flex;justify-content:space-between;pointer-events:none}
+.day-nav[hidden]{display:none}
+.day-btn{pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;border:1px solid #f1d8ce;border-radius:15px;background:#ffffffd9;color:#d94a2c;font-size:25px;line-height:1;cursor:pointer;box-shadow:0 5px 14px #a43a1a12;backdrop-filter:blur(8px);transition:background .18s,transform .18s}
+.day-btn:not(:disabled):hover{background:#fff0e9;transform:translateY(-2px)}
+.day-btn:disabled{opacity:.28;cursor:not-allowed;box-shadow:none}
+.wrap{max-width:1360px;margin:auto;padding:0 16px}
+.times{display:flex;justify-content:center;gap:10px;overflow-x:auto;padding:5px 2px 2px;scrollbar-width:none}
+.times::-webkit-scrollbar{display:none}
+.time{border:1px solid #f0e1dc;background:#fff;color:#675b58;border-radius:14px;padding:11px 20px;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px #7c32100a;transition:all .18s}
+.time:not(.active):hover{border-color:#f4a18b;color:var(--orange);transform:translateY(-1px)}
+.time.active{background:linear-gradient(135deg,#ff704d,var(--orange));border-color:var(--orange);color:#fff;box-shadow:0 5px 13px #ee4d2d38}
+main{max-width:1360px;margin:0 auto;padding:16px}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{background:#fff;border:1px solid #e7e9ed;border-radius:22px;overflow:hidden;min-width:0;box-shadow:0 3px 10px #1018280a;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.photo{position:relative;width:100%;aspect-ratio:1/1;background:#f1f2f4;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:13px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+.name{font-size:16px;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
+.price{font-size:20px;font-weight:800;color:var(--orange)}
+.old-price{font-size:14px;color:#98a0aa;text-decoration:line-through;margin-left:7px;font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meta-class{color:var(--orange);font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:#667085;background:#fff;padding:48px 16px;border:1px solid var(--line);border-radius:18px}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:190px}
+.spinner{width:38px;height:38px;border:4px solid #ffe0d8;border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:620px){header{padding:20px 12px 14px}.heading{margin-bottom:18px}.eyebrow{font-size:9px;padding:4px 9px;margin-bottom:7px}h1{font-size:24px;letter-spacing:-.7px}.heading-sub{font-size:11px;margin-top:6px}.wrap{padding:0 12px}.times{justify-content:flex-start;gap:8px}.time{padding:9px 15px;font-size:13px;border-radius:12px}main{padding:12px}.day-nav{top:22px;left:12px;right:12px}.day-btn{width:34px;height:34px;border-radius:12px;font-size:21px} .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border-radius:16px}.info{padding:10px;gap:6px}.name{font-size:14px;min-height:39px}.price{font-size:17px}.old-price{font-size:12px;margin-left:4px}.meta{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="heading">
+    <a class="eyebrow" href="https://s.shopee.vn/6q2pxdHQHp" target="_blank" rel="noopener noreferrer">⚡ Đăng ký VIP ngay ↗</a>
+    <h1 id="pageTitle">Deal vip <span class="title-date">ngày</span></h1>
+    <p class="heading-sub">Săn deal hot · Giá tốt mỗi ngày</p>
+  </div>
+  <div class="day-nav" id="dayNav" hidden>
+    <button class="day-btn" id="prevDay" type="button" aria-label="Ngày trước">‹</button>
+    <button class="day-btn" id="nextDay" type="button" aria-label="Ngày tiếp theo">›</button>
+  </div>
+  <div class="wrap"><nav class="times" id="times"></nav></div>
+</header>
+<main>
+  <section class="grid" id="products"></section>
+</main>
+<script>
+const API_URL = 'https://xepgach-indol.vercel.app/dealvip';
+let data = [];
+
+const money = n => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+let days = [];
+let selectedDay = '', selectedTime = '';
+const grid = document.getElementById('products');
+const pageTitle = document.getElementById('pageTitle');
+const timesNav = document.getElementById('times');
+const dayNav = document.getElementById('dayNav');
+const prevDayBtn = document.getElementById('prevDay');
+const nextDayBtn = document.getElementById('nextDay');
+
+function setupDays(){
+  days = [...new Set(data.map(x => x.day).filter(Boolean))];
+  selectedDay = days[0] || '';
+  dayNav.hidden = days.length <= 1;
+  updateDayButtons();
+}
+function updateDayButtons(){
+  const index = days.indexOf(selectedDay);
+  const canGoBack = index <= 0 && window.history.length > 1;
+  prevDayBtn.textContent = index <= 0 ? '←' : '‹';
+  prevDayBtn.setAttribute('aria-label', index <= 0 ? 'Quay lại trang trước' : 'Ngày trước');
+  prevDayBtn.disabled = index <= 0 && !canGoBack;
+  nextDayBtn.disabled = index < 0 || index >= days.length - 1;
+}
+function changeDay(step){
+  const index = days.indexOf(selectedDay);
+  const nextIndex = index + step;
+  if (nextIndex < 0 || nextIndex >= days.length) return;
+  selectedDay = days[nextIndex];
+  selectedTime = '';
+  render();
+}
+function renderTimes(){
+  updateDayButtons();
+  pageTitle.innerHTML = `Deal vip <span class="title-date">ngày ${escapeHTML(selectedDay || '')}</span>`.trim();
+  const slots = data.filter(x => !selectedDay || x.day === selectedDay);
+  const times = [...new Set(slots.map(x => x.time_deal))];
+  if (!times.includes(selectedTime)) selectedTime = times[0] || '';
+  timesNav.innerHTML = times.map(time => `<button class="time ${time === selectedTime ? 'active' : ''}" data-time="${escapeHTML(time)}">${escapeHTML(time)}</button>`).join('');
+}
+function render(){
+  renderTimes();
+  const slot = data.find(x => x.time_deal === selectedTime && (!selectedDay || x.day === selectedDay));
+  const items = slot ? slot.products : [];
+  if(!items.length){grid.innerHTML = '<div class="empty">Chưa có sản phẩm trong khung giờ này.</div>';return;}
+  grid.innerHTML = items.map(p => `
+    <a class="card" href="${p.link}" target="_blank" rel="noopener noreferrer">
+      <div class="photo"><img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy"></div>
+      <div class="info">
+        <div class="name">${escapeHTML(p.name)}</div>
+        <div>${p.price_deal != null ? `<span class="price">${money(p.price_deal)}</span><span class="old-price">${money(p.price)}</span>` : `<span class="price">${money(p.price)}</span>`}</div>
+        ${p.class ? `<div class="meta"><span class="meta-class">${escapeHTML(p.class)}</span></div>` : ''}
+      </div>
+    </a>`).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+timesNav.addEventListener('click',e=>{
+  const b=e.target.closest('[data-time]'); if(!b)return;
+  selectedTime=b.dataset.time;
+  render();
+});
+prevDayBtn.addEventListener('click', () => {
+  if (days.indexOf(selectedDay) <= 0) {
+    if (window.history.length > 1) window.history.back();
+    return;
+  }
+  changeDay(-1);
+});
+nextDayBtn.addEventListener('click', () => changeDay(1));
+async function loadData(){
+  grid.innerHTML = '<div class="empty loading"><span class="spinner" aria-label="Đang tải"></span><span>Đang tải danh sách deal...</span></div>';
+  try {
+    const response = await fetch(API_URL, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    if (!Array.isArray(result)) throw new Error('API không trả về danh sách hợp lệ');
+    data = result;
+    setupDays();
+    render();
+  } catch (error) {
+    console.error('Không tải được Deal VIP:', error);
+    timesNav.innerHTML = '';
+    pageTitle.textContent = 'Deal vip';
+    grid.innerHTML = '<div class="empty">Không tải được dữ liệu Deal VIP. Vui lòng tải lại trang.</div>';
+  }
+}
+loadData();
+</script>
+</body>
+</html>
