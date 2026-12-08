@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flash Sale Shopee</title>
+<title>Deal vip Shopee</title>
 <style>
 :root{--orange:#ee4d2d;--ink:#111827;--muted:#667085;--line:#e8eaee;--bg:#f7f8fa}
 *{box-sizing:border-box}
@@ -53,6 +53,7 @@ main{max-width:1360px;margin:0 auto;padding:16px}
   <div class="heading">
     <a class="eyebrow" href="https://s.shopee.vn/6q2pxdHQHp" target="_blank" rel="noopener noreferrer">⚡ Đăng ký VIP ngay ↗</a>
     <h1 id="pageTitle">Deal vip <span class="title-date">ngày</span></h1>
+    <p class="heading-sub">Săn deal hot · Giá tốt mỗi ngày</p>
   </div>
   <div class="day-nav" id="dayNav" hidden>
     <button class="day-btn" id="prevDay" type="button" aria-label="Ngày trước">‹</button>
@@ -80,7 +81,8 @@ const nextDayBtn = document.getElementById('nextDay');
 function setupDays(){
   days = [...new Set(data.map(x => x.day).filter(Boolean))];
   selectedDay = days[0] || '';
-  dayNav.hidden = days.length <= 1;
+  // 1 ngày: ẩn điều hướng ngày. Không có dữ liệu: vẫn hiện nút quay lại nếu có lịch sử.
+  dayNav.hidden = days.length > 1 ? false : !(days.length === 0 && window.history.length > 1);
   updateDayButtons();
 }
 function updateDayButtons(){
@@ -101,7 +103,9 @@ function changeDay(step){
 }
 function renderTimes(){
   updateDayButtons();
-  pageTitle.innerHTML = `Deal vip <span class="title-date">ngày ${escapeHTML(selectedDay || '')}</span>`.trim();
+  pageTitle.innerHTML = selectedDay
+    ? `Deal vip <span class="title-date">ngày ${escapeHTML(selectedDay)}</span>`
+    : 'Deal vip';
   const slots = data.filter(x => !selectedDay || x.day === selectedDay);
   const times = [...new Set(slots.map(x => x.time_deal))];
   if (!times.includes(selectedTime)) selectedTime = times[0] || '';
@@ -150,7 +154,9 @@ async function loadData(){
     console.error('Không tải được Deal VIP:', error);
     timesNav.innerHTML = '';
     pageTitle.textContent = 'Deal vip';
-    grid.innerHTML = '<div class="empty">Không tải được dữ liệu Deal VIP. Vui lòng tải lại trang.</div>';
+    dayNav.hidden = window.history.length <= 1;
+    updateDayButtons();
+    grid.innerHTML = '<div class="empty">Không tải được dữ liệu Deal VIP. Vui lòng tải lại trang.</div>'; 
   }
 }
 loadData();
