@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deal vip Shopee</title>
+<title>Flash Sale Shopee</title>
 <style>
 :root{--orange:#ee4d2d;--ink:#111827;--muted:#667085;--line:#e8eaee;--bg:#f7f8fa}
 *{box-sizing:border-box}
@@ -81,8 +81,9 @@ const nextDayBtn = document.getElementById('nextDay');
 function setupDays(){
   days = [...new Set(data.map(x => x.day).filter(Boolean))];
   selectedDay = days[0] || '';
-  // 1 ngày: ẩn điều hướng ngày. Không có dữ liệu: vẫn hiện nút quay lại nếu có lịch sử.
-  dayNav.hidden = days.length > 1 ? false : !(days.length === 0 && window.history.length > 1);
+  // Nhiều ngày: hiện nút chuyển ngày.
+  // 0 hoặc 1 ngày: vẫn hiện nút Back nếu trình duyệt có lịch sử.
+  dayNav.hidden = !(days.length > 1 || window.history.length > 1);
   updateDayButtons();
 }
 function updateDayButtons(){
