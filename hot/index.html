@@ -112,6 +112,10 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
 .scroll-top:active{transform:scale(.94)}
 @media(max-width:620px){.scroll-top{right:14px;bottom:18px;width:44px;height:44px}}
 .clear{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
   border:0;
   background:transparent;
   color:var(--orange);
@@ -120,6 +124,9 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
   cursor:pointer;
   padding:6px 2px;
 }
+.clear:disabled{opacity:.55;cursor:not-allowed}
+.reload-icon{flex:none}
+.clear.loading .reload-icon{animation:api-spin .8s linear infinite}
 .masonry {
     display: flex;
     align-items: flex-start;
@@ -199,9 +206,8 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
   .tag{top:8px;right:8px;padding:5px 9px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+  \*,\*::before,\*::after{scroll-behavior:auto!important;transition:none!important}
 }
-
 .game-popup{
   display:none;
   position:fixed;
@@ -301,7 +307,6 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
   text-align:center;
   font-size:13px;
 }
-
 </style>
 </head>
 <body>
@@ -316,22 +321,25 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
         </svg>
         <input id="search" type="search" placeholder="Nhập từ khóa..." autocomplete="off">
       </label>
-      <button class="search-button" type="submit">Tìm</button>
+      <button class="search-button" id="clearSearch" type="button">Xoá</button>
     </form>
   </div>
 </header>
-
 <main>
   <div class="toolbar">
     <span class="count api-loader" id="count"><span class="api-spinner" aria-hidden="true"></span>Đang tải chương trình...</span>
-    <button class="clear" id="clear" type="button">Xóa tìm kiếm</button>
+    <button class="clear" id="reload" type="button" title="Tải lại dữ liệu">
+      <svg class="reload-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="reloadText">Tải lại</span>
+    </button>
   </div>
   <div id="masonry" class="masonry"></div>
   <div id="empty" class="empty">Không tìm thấy chương trình phù hợp.</div>
 </main>
-
 <button id="scrollTop" class="scroll-top" type="button" aria-label="Trượt lên đầu trang" title="Lên đầu trang">↑</button>
-
 <div id="gamePopup" class="game-popup" role="dialog" aria-modal="true" aria-labelledby="gamePopupTitle">
   <div class="game-popup-content">
     <div class="game-popup-header">
@@ -341,15 +349,11 @@ main{width:min(1120px,100%);margin:22px auto 48px;padding:0 0}
     <div id="gameList" class="game-list"></div>
   </div>
 </div>
-
 <script>
-
 function openGamePopup(data) {
     const list = document.getElementById("gameList");
     list.innerHTML = "";
-
     let games = data;
-
     // Chấp nhận data là mảng trực tiếp hoặc object chứa danh sách.
     if (typeof games === "string") {
         try { games = JSON.parse(games); } catch (_) {}
@@ -360,7 +364,6 @@ function openGamePopup(data) {
             try { games = JSON.parse(games); } catch (_) {}
         }
     }
-
     if (!Array.isArray(games) || games.length === 0) {
         const empty = document.createElement("div");
         empty.className = "game-empty";
@@ -371,17 +374,14 @@ function openGamePopup(data) {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "game-row";
-
             let setting = game.custom_setting || {};
             if (typeof setting === "string") {
                 try { setting = JSON.parse(setting); } catch (_) { setting = {}; }
             }
-
             const displayName = setting.user_side_name || game.app_name || "Trò chơi";
             const appName = game.app_name || "";
             const icon = document.createElement("span");
             icon.className = "game-icon";
-
             // Lấy icon từ các trường phổ biến; một số game chỉ cung cấp mã hash.
             function findIconValue(value, key = "") {
                 if (typeof value === "string") {
@@ -412,7 +412,6 @@ function openGamePopup(data) {
                 }
                 return "";
             }
-
             const iconName = findIconValue(setting) || findIconValue(game);
             if (iconName) {
                 const image = document.createElement("img");
@@ -430,41 +429,29 @@ function openGamePopup(data) {
             } else {
                 icon.textContent = "🎮";
             }
-
             const info = document.createElement("span");
             info.className = "game-info";
-
             const name = document.createElement("span");
             name.className = "game-name";
             name.textContent = displayName;
-
             info.append(name);
-
             const meta = document.createElement("span");
             meta.className = "game-meta";
             meta.textContent = game.schedule_id ? `#${game.schedule_id}` : "";
-
             button.append(icon, info, meta);
-
             button.addEventListener("click", () => {
                 navigateSmart(game.link_url);
             });
-
             list.appendChild(button);
         });
     }
-
     document.getElementById("gamePopup").classList.add("show");
 }
-
 function closeGamePopup() {
     document.getElementById("gamePopup").classList.remove("show");
 }
-
-
 const API = "https://xepgach-indol.vercel.app";
 let allPrograms = [];
-
 function normalize(value) {
   return String(value || "").toLocaleLowerCase("vi")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -472,16 +459,14 @@ function normalize(value) {
 }
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    "&":"\&", "<":"<", ">":">", '"':"\"", "'":"\'"
   }[c]));
 }
 function safeUrl(value) {
   const raw = String(value || "").trim();
   if (!raw || raw === "#" || /^javascript:/i.test(raw)) return "";
-
   // Giữ nguyên đường dẫn nội bộ như /dealvip, ./dealvip hoặc ?page=...
   if (/^(\/|\.\.?\/|\?|#)/.test(raw)) return raw;
-
   try {
     const url = new URL(raw, window.location.href);
     return ["http:", "https:"].includes(url.protocol) ? url.href : "";
@@ -489,7 +474,6 @@ function safeUrl(value) {
     return "";
   }
 }
-
 // Cùng domain hoặc đường dẫn tương đối: chuyển trang trong tab hiện tại.
 // Domain ngoài: mở tab mới.
 function navigateSmart(value) {
@@ -503,7 +487,7 @@ function navigateSmart(value) {
   if (url.origin === window.location.origin) {
     window.location.assign(url.href);
   } else {
-    window.open(url.href, "_blank", "noopener,noreferrer");
+    window.open(url.href, "\_blank", "noopener,noreferrer");
   }
 }
 function render() {
@@ -515,18 +499,14 @@ function render() {
   ].join(" "));
     return !q || q.split(/\s+/).every(word => haystack.includes(word));
   });
-
   document.getElementById("count").textContent =
     `${filtered.length} chương trình`;
   document.getElementById("empty").classList.toggle("show", filtered.length === 0);
-
 const cards = filtered.map(p => {
     if (!p.image) return null;
-
     const card = document.createElement("a");
     card.className = "item";
     const targetLink = p.link || p.image || "";
-
     if (String(targetLink).toLowerCase().includes("games")) {
         card.href = "#";
         card.addEventListener("click", e => {
@@ -539,46 +519,56 @@ const cards = filtered.map(p => {
         if (safeLink && !/^(\/|\.\.?\/|\?|#)/.test(safeLink)) {
             const linkUrl = new URL(safeLink, window.location.href);
             if (linkUrl.origin !== window.location.origin) {
-                card.target = "_blank";
+                card.target = "\_blank";
                 card.rel = "noopener noreferrer";
             }
         }
     }
-
     if (p.tag) {
         const tag = document.createElement("span");
         tag.className = "tag";
         tag.textContent = p.tag;
         card.appendChild(tag);
     }
-
     const img = document.createElement("img");
     img.src = p.image;
     img.alt = p.name || "";
     img.loading = "eager";
-
     card.appendChild(img);
     return card;
 }).filter(Boolean);
-
 Promise.all(cards.map(card => {
     const img = card.querySelector("img");
-
     if (img.complete && img.naturalWidth) {
         return Promise.resolve();
     }
-
     return new Promise(resolve => {
         img.onload = resolve;
         img.onerror = resolve;
     });
 })).then(() => layoutMasonry(cards));
 }
-async function load() {
+async function load(manual = false) {
+  if (isLoading) return;
+
+  if (manual) {
+    if (Date.now() < nextReloadAt) {
+      updateReloadButton();
+      return;
+    }
+    nextReloadAt = Date.now() + RELOAD_COOLDOWN;
+    updateReloadButton();
+    if (reloadTimer) clearInterval(reloadTimer);
+    reloadTimer = setInterval(updateReloadButton, 250);
+  }
+
+  isLoading = true;
+  updateReloadButton();
+
   const count = document.getElementById("count");
   count.innerHTML = '<span class="api-spinner" aria-hidden="true"></span>Đang tải chương trình...';
   try {
-    const res = await fetch(`${API}/programs`);
+    const res = await fetch(`${API}/programs`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     allPrograms = (data.programs || []).sort(
@@ -590,59 +580,83 @@ async function load() {
     const empty = document.getElementById("empty");
     empty.textContent = "Lỗi kết nối API: " + e.message;
     empty.classList.add("show");
+  } finally {
+    isLoading = false;
+    updateReloadButton();
   }
 }
 function layoutMasonry(cards) {
     const masonry = document.getElementById("masonry");
-
     const count = window.innerWidth <= 620 ? 2 :
                   window.innerWidth <= 900 ? 3 : 4;
-
     masonry.innerHTML = "";
-
     const columns = Array.from({length: count}, () => {
         const col = document.createElement("div");
         col.className = "masonry-column";
         masonry.appendChild(col);
         return col;
     });
-
     const heights = Array(count).fill(0);
     const gap = 10;
     const columnWidth =
         (masonry.clientWidth - gap * (count - 1)) / count;
-
     cards.forEach(card => {
         const img = card.querySelector("img");
-
         const ratio = img.naturalWidth && img.naturalHeight
             ? img.naturalHeight / img.naturalWidth
             : 1;
-
         const height = columnWidth * ratio;
-
         let shortest = 0;
-
         for (let i = 1; i < count; i++) {
             if (heights[i] < heights[shortest]) {
                 shortest = i;
             }
         }
-
         columns[shortest].appendChild(card);
         heights[shortest] += height + gap;
     });
 }
 document.getElementById("searchForm").addEventListener("submit", e => {
   e.preventDefault();
+  document.getElementById("search").value = "";
   render();
 });
 document.getElementById("search").addEventListener("input", render);
-document.getElementById("clear").addEventListener("click", () => {
+document.getElementById("clearSearch").addEventListener("click", () => {
   document.getElementById("search").value = "";
   render();
 });
 
+const reloadButton = document.getElementById("reload");
+const reloadText = document.getElementById("reloadText");
+const RELOAD_COOLDOWN = 10000; // Chặn bấm tải lại liên tục trong 10 giây.
+let isLoading = false;
+let nextReloadAt = 0;
+let reloadTimer = null;
+
+function updateReloadButton() {
+  const remaining = Math.ceil((nextReloadAt - Date.now()) / 1000);
+  if (isLoading) {
+    reloadButton.disabled = true;
+    reloadButton.classList.add("loading");
+    reloadText.textContent = "Đang tải...";
+    return;
+  }
+  reloadButton.classList.remove("loading");
+  if (remaining > 0) {
+    reloadButton.disabled = true;
+    reloadText.textContent = `Tải lại (${remaining}s)`;
+  } else {
+    reloadButton.disabled = false;
+    reloadText.textContent = "Tải lại";
+    if (reloadTimer) {
+      clearInterval(reloadTimer);
+      reloadTimer = null;
+    }
+  }
+}
+
+reloadButton.addEventListener("click", () => load(true));
 const scrollTopButton = document.getElementById("scrollTop");
 function updateScrollTopButton() {
     scrollTopButton.classList.toggle("show", window.scrollY > 600);
@@ -653,17 +667,13 @@ scrollTopButton.addEventListener("click", () => {
     window.scrollTo({top:0, behavior:"smooth"});
 });
 updateScrollTopButton();
-
 document.getElementById("gamePopup").addEventListener("click", e => {
     if (e.target.id === "gamePopup") closeGamePopup();
 });
-
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeGamePopup();
 });
-
 load();
 </script>
-
 </body>
 </html>
