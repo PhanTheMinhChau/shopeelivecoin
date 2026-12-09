@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý Deal Shopee</title>
+
+<style>
+:root {
+    --orange: #ee4d2d;
+    --bg: #f5f5f5;
+    --text: #222;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+/* HEADER */
+header {
+    background: var(--orange);
+    color: white;
+    padding: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-title {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.search {
+    width: 100%;
+    padding: 11px 13px;
+    border: none;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 10px;
+}
+
+/* JSON INPUT */
+.json-box {
+    background: white;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+.json-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.json-box textarea {
+    width: 100%;
+    height: 120px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    resize: vertical;
+    font-family: monospace;
+    font-size: 12px;
+    outline: none;
+}
+
+.json-box textarea:focus {
+    border-color: var(--orange);
+}
+
+.json-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.json-actions button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 5px;
+    background: var(--orange);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.json-actions .clear-btn {
+    background: #eee;
+    color: #333;
+}
+
+#jsonStatus {
+    font-size: 12px;
+    margin-top: 8px;
+    color: #888;
+}
+
+/* INFO */
+.info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #666;
+    margin: 10px 0;
+}
+
+/* PRODUCT GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.product {
+    background: white;
+    border-radius: 7px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.product-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    background: #f8f8f8;
+    cursor: pointer;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.class-tag {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: rgba(238,77,45,.92);
+    color: white;
+    font-size: 10px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    max-width: 85%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.product-content {
+    padding: 9px;
+    cursor: pointer;
+}
+
+.product-name {
+    font-size: 13px;
+    line-height: 1.4;
+    height: 36px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.prices {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+}
+
+.price-deal {
+    color: var(--orange);
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.price-old {
+    color: #999;
+    font-size: 11px;
+    text-decoration: line-through;
+}
+
+.discount {
+    font-size: 10px;
+    color: var(--orange);
+    background: #fff1ed;
+    padding: 3px 5px;
+    border-radius: 3px;
+    margin-top: 7px;
+    display: inline-block;
+}
+
+/* EDIT FIELDS */
+.edit-fields {
+    padding: 9px;
+    border-top: 1px solid #f1f1f1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-fields label {
+    display: block;
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.edit-fields input {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 12px;
+    outline: none;
+    min-width: 0;
+}
+
+.edit-fields input:focus {
+    border-color: var(--orange);
+}
+
+/* COPY JSON */
+.copy-json {
+    width: 100%;
+    padding: 14px;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 15px 0 25px;
+}
+
+.copy-json:active {
+    opacity: .8;
+}
+
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 50px 10px;
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 650px) {
+    .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .container {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-title">🔥 QUẢN LÝ DEAL SHOPEE</div>
+
+    <input
+        class="search"
+        id="search"
+        placeholder="Tìm kiếm sản phẩm..."
+        oninput="render()"
+    >
+</header>
+
+<main class="container">
+
+    <!-- NHẬP JSON -->
+    <div class="json-box">
+        <div class="json-title">📋 Nhập dữ liệu JSON</div>
+
+        <textarea
+            id="jsonInput"
+            placeholder="Dán JSON sản phẩm vào đây..."
+        ></textarea>
+
+        <div class="json-actions">
+            <button onclick="loadJSON()">
+                Hiển thị sản phẩm
+            </button>
+
+            <button class="clear-btn" onclick="clearJSON()">
+                Xoá
+            </button>
+        </div>
+
+        <div id="jsonStatus"></div>
+    </div>
+
+    <!-- DANH SÁCH -->
+    <div class="info">
+        <span id="total">0 sản phẩm</span>
+        <span>Giá ưu đãi</span>
+    </div>
+
+    <div class="grid" id="products"></div>
+
+    <!-- COPY JSON -->
+    <button class="copy-json" onclick="copyJSON()">
+        📋 COPY JSON ĐÃ CHỈNH SỬA
+    </button>
+
+</main>
+
+<script>
+let data = [];
+
+/* FORMAT GIÁ */
+function formatPrice(price) {
+    return Number(price || 0).toLocaleString('vi-VN') + 'đ';
+}
+
+/* ESCAPE HTML */
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+/* LOAD JSON */
+function loadJSON() {
+    const input = document.getElementById('jsonInput');
+    const status = document.getElementById('jsonStatus');
+
+    try {
+        const result = JSON.parse(input.value);
+
+        if (!Array.isArray(result)) {
+            throw new Error('JSON phải là một danh sách []');
+        }
+
+        data = result.map(item => ({...item}));
+
+        document.getElementById('search').value = '';
+
+        render();
+
+        status.style.color = 'green';
+        status.textContent = `✓ Đã tải ${data.length} sản phẩm`;
+
+    } catch (e) {
+        status.style.color = '#ee4d2d';
+        status.textContent = '✕ JSON không hợp lệ: ' + e.message;
+    }
+}
+
+/* XOÁ */
+function clearJSON() {
+    document.getElementById('jsonInput').value = '';
+    document.getElementById('jsonStatus').textContent = '';
+    document.getElementById('search').value = '';
+
+    data = [];
+
+    render();
+}
+
+/* RENDER */
+function render() {
+    const keyword = document
+        .getElementById('search')
+        .value.trim()
+        .toLowerCase();
+
+    const filtered = data
+        .map((item, index) => ({item, index}))
+        .filter(({item}) =>
+            (item.name || '').toLowerCase().includes(keyword) ||
+            (item.class || '').toLowerCase().includes(keyword)
+        );
+
+    document.getElementById('total').textContent =
+        filtered.length + ' / ' + data.length + ' sản phẩm';
+
+    const container = document.getElementById('products');
+
+    if (!filtered.length) {
+        container.innerHTML =
+            '<div class="empty">Không tìm thấy sản phẩm</div>';
+        return;
+    }
+
+    container.innerHTML = filtered.map(({item, index}) => {
+
+        const price = Number(item.price) || 0;
+        const deal = Number(item.price_deal) || 0;
+
+        const discount = deal > 0
+            ? Math.round((1 - price / deal) * 100)
+            : 0;
+
+        return `
+            <div class="product">
+
+                <div class="product-image"
+                     onclick="openProduct(${index})">
+
+                    <img
+                        src="${escapeHTML(item.image || '')}"
+                        alt=""
+                        loading="lazy"
+                    >
+
+                    ${item.class ? `
+                        <div class="class-tag">
+                            ${escapeHTML(item.class)}
+                        </div>
+                    ` : ''}
+
+                </div>
+
+                <div class="product-content"
+                     onclick="openProduct(${index})">
+
+                    <div class="product-name">
+                        ${escapeHTML(item.name || '')}
+                    </div>
+
+                    <div class="prices">
+                        <span class="price-deal">
+                            ${formatPrice(item.price)}
+                        </span>
+
+                        <span class="price-old">
+                            ${formatPrice(item.price_deal)}
+                        </span>
+                    </div>
+
+                    ${discount > 0 ? `
+                        <div class="discount">
+                            Giảm ${discount}%
+                        </div>
+                    ` : ''}
+
+                </div>
+
+                <div class="edit-fields">
+
+                    <div>
+                        <label>Giá deal</label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value="${escapeHTML(item.price_deal ?? 0)}"
+                            onchange="updateField(${index}, 'price_deal', this.value)"
+                        >
+                    </div>
+
+                    <div>
+                        <label>Phân loại (class)</label>
+
+                        <input
+                            type="text"
+                            value="${escapeHTML(item.class || '')}"
+                            onchange="updateField(${index}, 'class', this.value)"
+                        >
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+    }).join('');
+}
+
+/* CẬP NHẬT DỮ LIỆU */
+function updateField(index, field, value) {
+    if (!data[index]) return;
+
+    if (field === 'price_deal') {
+        data[index][field] = value === ''
+            ? 0
+            : Number(value);
+    } else {
+        data[index][field] = value;
+    }
+
+    // Giữ nguyên vị trí cuộn khi cập nhật
+    render();
+}
+
+/* MỞ SẢN PHẨM */
+function openProduct(index) {
+    const item = data[index];
+
+    if (item && item.link) {
+        window.open(item.link, '_blank');
+    }
+}
+
+/* COPY JSON */
+async function copyJSON() {
+    if (!data.length) {
+        alert('Chưa có dữ liệu JSON!');
+        return;
+    }
+
+    const json = JSON.stringify(data, null, 2);
+
+    try {
+        await navigator.clipboard.writeText(json);
+        alert('✓ Đã copy JSON thành công!');
+    } catch (e) {
+        const textarea = document.createElement('textarea');
+
+        textarea.value = json;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        const success = document.execCommand('copy');
+
+        textarea.remove();
+
+        alert(success
+            ? '✓ Đã copy JSON thành công!'
+            : 'Không thể copy JSON!'
+        );
+    }
+}
+
+/* KHỞI TẠO */
+render();
+
+</script>
+
+</body>
+</html>
